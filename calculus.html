@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculus — From Zero to Advanced</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+:root {
+  --bg:#0a0e17; --surface:#131826; --surface2:#1a2133; --border:#1e2537;
+  --text:#e5e7eb; --muted:#8b93a7; --accent:#4f8cff; --accent2:#58e5c7;
+  --warn:#fbbf24; --red:#f87171;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+body{display:flex;min-height:100vh;line-height:1.7}
+a{color:var(--accent)}
+
+.sidebar{width:280px;background:var(--surface);border-right:1px solid var(--border);
+  height:100vh;position:sticky;top:0;overflow-y:auto;flex-shrink:0;padding:24px 0}
+.brand{padding:0 24px 20px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.brand h1{font-size:20px;font-weight:700;letter-spacing:-0.02em}
+.brand p{font-size:12px;color:var(--muted);margin-top:4px}
+.nav-module{padding:6px 12px}
+.nav-module-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);font-weight:600;padding:8px;margin-bottom:2px}
+.nav-lesson{display:block;padding:8px 12px;border-radius:6px;font-size:14px;
+  color:var(--text);cursor:pointer;margin-bottom:2px;transition:background .15s;text-decoration:none}
+.nav-lesson:hover{background:var(--surface2)}
+.nav-lesson.active{background:var(--accent);color:#fff}
+
+main{flex:1;max-width:900px;padding:48px 56px;margin:0 auto}
+@media(max-width:900px){
+  body{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;max-height:240px}
+  main{padding:24px 20px}
+}
+
+h1{font-size:32px;font-weight:700;letter-spacing:-0.03em;margin-bottom:8px}
+h2{font-size:21px;font-weight:600;margin:32px 0 12px;letter-spacing:-0.02em}
+p{margin-bottom:16px;color:#c9d1e0}
+.lesson-subtitle{color:var(--muted);font-size:15px;margin-bottom:32px}
+ul{margin:0 0 16px 20px;color:#c9d1e0}
+li{margin-bottom:4px}
+
+.theorem{background:var(--surface);border-left:3px solid var(--accent);
+  padding:16px 20px;border-radius:0 8px 8px 0;margin:20px 0}
+.theorem-title{font-weight:600;color:var(--accent);font-size:12px;
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.callout{background:var(--surface);border:1px solid var(--border);
+  padding:14px 18px;border-radius:8px;margin:16px 0;font-size:14px}
+
+.widget{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:16px;margin:24px 0}
+.widget-title{font-size:12px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.08em;margin-bottom:12px;font-weight:600}
+.widget canvas{width:100%;height:340px;display:block;border-radius:6px;background:#0a0e17}
+.widget-controls{display:flex;gap:18px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.widget-controls label{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.widget-controls input[type=range]{accent-color:var(--accent);width:130px}
+.widget-controls .val{color:var(--accent2);font-family:monospace;font-size:13px;min-width:44px;display:inline-block}
+.widget-controls .stat{color:var(--muted);font-size:13px}
+
+.katex{font-size:1.05em !important}
+.katex-display{margin:20px 0 !important;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+
+footer{color:var(--muted);font-size:13px;text-align:center;padding:40px 0 20px;margin-top:40px;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <h1>Calculus</h1>
+    <p>From Zero to Advanced</p>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main>
+  <div id="content"></div>
+  <footer>Edit the <code>COURSE</code> array in this file to change content.</footer>
+</main>
+
+<script>
+// ============================================================
+// EDITABLE CONTENT — modify the COURSE array below.
+// Math: inline $...$   display $$...$$
+// Widget types: transform | limit-hole | secant-tangent |
+//               derivative-pair | optimization | riemann |
+//               ftc | surface
+// ============================================================
+const COURSE = [
+{
+  title: 'Part I — Foundations',
+  lessons: [
+  {
+    id: 'intro',
+    title: 'Introduction',
+    subtitle: 'What calculus is, and why it matters',
+    html: `
+      <p>Calculus is the mathematics of <strong>change</strong>. It has two halves that fit together like lock and key:</p>
+      <ul>
+        <li><strong>Differential calculus</strong> — how fast something changes (derivatives)</li>
+        <li><strong>Integral calculus</strong> — how much accumulates (integrals)</li>
+      </ul>
+      <p>The <em>Fundamental Theorem of Calculus</em> says these two are inverses of each other:</p>
+      <div class="theorem">
+        <div class="theorem-title">Fundamental Theorem of Calculus</div>
+        $$\\int_a^b f'(x)\\,dx = f(b) - f(a)$$
+      </div>
+      <p>That's it. Everything else is elaboration. This course builds from precalculus up to multivariable calculus, with interactive graphs and animations at every step.</p>
+      <div class="callout">
+        <strong>How to use this course:</strong> Read the text, drag the sliders in the graphs, and let the visuals build your intuition. The notation will start to feel natural.
+      </div>
+    `,
+    widget: null
+  },
+  {
+    id: 'functions',
+    title: 'Functions & Graphs',
+    subtitle: 'The raw material of calculus',
+    html: `
+      <p>A <strong>function</strong> $f$ maps each input $x$ to exactly one output $f(x)$. We visualize functions by plotting points $(x, f(x))$ in the plane.</p>
+      <p>Most calculus happens with functions like $f(x) = x^2$, $f(x) = \\sin x$, $f(x) = e^x$, and combinations of them.</p>
+      <h2>Transformations</h2>
+      <p>Given a base function $f(x)$, we can shift and stretch it with parameters. The general form is:</p>
+      $$g(x) = a \\cdot f(x - h) + k$$
+      <p>where $a$ controls vertical stretch/flip, $h$ controls horizontal shift, and $k$ controls vertical shift. The gray parabola is $f(x) = x^2$; the blue one is $a(x-h)^2 + k$. Drag the sliders.</p>
+    `,
+    widget: { type: 'transform' }
+  }
+  ]
+},
+{
+  title: 'Part II — Limits',
+  lessons: [
+  {
+    id: 'limits',
+    title: 'Limits — The Foundation',
+    subtitle: 'What a function approaches',
+    html: `
+      <p>A <strong>limit</strong> asks: what value does $f(x)$ approach as $x$ gets close to some point $c$?</p>
+      <div class="theorem">
+        <div class="theorem-title">Definition of a Limit</div>
+        $$\\lim_{x \\to c} f(x) = L$$
+        <p style="margin:8px 0 0;font-size:14px;color:#c9d1e0">$f(x)$ can be made arbitrarily close to $L$ by taking $x$ sufficiently close to $c$ — but not necessarily equal to $c$.</p>
+      </div>
+      <p>The key subtlety: a limit does <em>not</em> care what happens <em>at</em> $x = c$. It cares what happens <em>near</em> $c$.</p>
+      <p>Consider the classic removable discontinuity:</p>
+      $$f(x) = \\frac{x^2 - 1}{x - 1}$$
+      <p>At $x = 1$ this is $0/0$ — undefined. But as $x \\to 1$, the function approaches $2$. Factoring makes it clear:</p>
+      $$\\frac{x^2 - 1}{x - 1} = \\frac{(x-1)(x+1)}{x-1} = x + 1 \\quad (x \\ne 1)$$
+      <p>Drag the slider to move the point along the graph and watch $f(x)$ approach $2$ even though the function has a hole at $x = 1$.</p>
+    `,
+    widget: { type: 'limit-hole' }
+  }
+  ]
+},
+{
+  title: 'Part III — Derivatives',
+  lessons: [
+  {
+    id: 'derivatives',
+    title: 'Derivatives — The Idea',
+    subtitle: 'Instantaneous rate of change',
+    html: `
+      <p>The <strong>derivative</strong> measures how fast a function changes at a specific instant. Its definition is a limit of slopes:</p>
+      <div class="theorem">
+        <div class="theorem-title">The Derivative</div>
+        $$f'(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}$$
+      </div>
+      <p>The fraction inside is the slope of the <strong>secant line</strong> through $(x, f(x))$ and $(x+h, f(x+h))$. As $h \\to 0$, the secant rotates into the <strong>tangent line</strong>, whose slope is $f'(x)$.</p>
+      <p>Drag the slider to change $h$ and watch the secant line (yellow) become the tangent line (dashed cyan) for $f(x) = x^2$ at $x = 1$.</p>
+    `,
+    widget: { type: 'secant-tangent' }
+  },
+  {
+    id: 'derivative-rules',
+    title: 'Derivative Rules',
+    subtitle: 'Shortcuts that avoid limits',
+    html: `
+      <p>Computing every derivative from the limit definition is exhausting. A few rules cover almost everything:</p>
+      <div class="theorem">
+        <div class="theorem-title">Key Rules</div>
+        <p style="margin:0;font-size:14px;line-height:2">
+          <strong>Power rule:</strong> $(x^n)' = nx^{n-1}$<br>
+          <strong>Product rule:</strong> $(fg)' = f'g + fg'$<br>
+          <strong>Quotient rule:</strong> $\\left(\\frac{f}{g}\\right)' = \\frac{f'g - fg'}{g^2}$<br>
+          <strong>Chain rule:</strong> $(f(g(x)))' = f'(g(x)) \\cdot g'(x)$
+        </p>
+      </div>
+      <p>The chain rule is the workhorse — it lets you differentiate nested functions:</p>
+      $$\\frac{d}{dx}\\sin(x^2) = \\cos(x^2) \\cdot 2x$$
+      <p>Below, drag $x$ along the curve. The top panel shows $f(x) = x^2$ with its tangent line; the bottom shows $f'(x) = 2x$. The tangent slope at each point equals the height of the derivative curve directly below it.</p>
+    `,
+    widget: { type: 'derivative-pair' }
+  }
+  ]
+},
+{
+  title: 'Part IV — Applications of Derivatives',
+  lessons: [
+  {
+    id: 'optimization',
+    title: 'Optimization',
+    subtitle: 'Finding the best possible value',
+    html: `
+      <p>Many real problems ask: what choice makes something as large or as small as possible? Calculus gives a clean answer: at an extreme, the derivative is zero.</p>
+      <div class="theorem">
+        <div class="theorem-title">Fermat's Theorem</div>
+        <p style="margin:0;font-size:14px">If $f$ has a local maximum or minimum at $x = c$ and $f'(c)$ exists, then $f'(c) = 0$.</p>
+      </div>
+      <p>Classic problem: among all rectangles with perimeter $20$, which has the largest area?</p>
+      <p>Let width be $w$; then height is $10 - w$ and area is $A(w) = w(10 - w) = 10w - w^2$. Setting $A'(w) = 10 - 2w = 0$ gives $w = 5$ — a square, with area $25$.</p>
+      <p>Drag the slider to deform the rectangle. The area curve peaks at $w = 5$ — exactly where its tangent is flat.</p>
+    `,
+    widget: { type: 'optimization' }
+  }
+  ]
+},
+{
+  title: 'Part V — Integration',
+  lessons: [
+  {
+    id: 'integration',
+    title: 'Integration — The Idea',
+    subtitle: 'Accumulating infinitely many pieces',
+    html: `
+      <p>Integration measures <strong>accumulation</strong>. The definite integral</p>
+      $$\\int_a^b f(x)\\,dx$$
+      <p>is the (signed) area between the graph of $f$ and the $x$-axis from $a$ to $b$.</p>
+      <p>The idea: approximate this area with rectangles, then let the number of rectangles grow to infinity:</p>
+      $$\\int_a^b f(x)\\,dx = \\lim_{n \\to \\infty} \\sum_{i=1}^n f(x_i) \\Delta x$$
+      <p>Drag the slider to increase $n$. Watch the rectangles fill the area under $f(x) = x^2$ from $0$ to $2$. The exact area is $\\frac{8}{3} \\approx 2.6667$.</p>
+    `,
+    widget: { type: 'riemann' }
+  },
+  {
+    id: 'ftc',
+    title: 'The Fundamental Theorem',
+    subtitle: 'Differentiation and integration are inverses',
+    html: `
+      <p>The <strong>Fundamental Theorem of Calculus</strong> connects the two halves of calculus:</p>
+      <div class="theorem">
+        <div class="theorem-title">FTC, Part 1</div>
+        <p style="margin:0;font-size:14px">If $F(x) = \\int_a^x f(t)\\,dt$, then $F'(x) = f(x)$.</p>
+      </div>
+      <div class="theorem">
+        <div class="theorem-title">FTC, Part 2</div>
+        <p style="margin:0;font-size:14px">$\\int_a^b f(x)\\,dx = F(b) - F(a)$, where $F' = f$.</p>
+      </div>
+      <p>Part 1 says: the area function's derivative is the original function. Drag the slider to move the upper limit $x$ and watch the area function $F(x) = \\int_0^x t^2\\,dt = x^3/3$ trace out its own curve.</p>
+    `,
+    widget: { type: 'ftc' }
+  }
+  ]
+},
+{
+  title: 'Part VI — Advanced Topics',
+  lessons: [
+  {
+    id: 'multivariable',
+    title: 'Multivariable Calculus',
+    subtitle: 'Functions of several variables',
+    html: `
+      <p>So far, functions took one input. Real problems often have several:</p>
+      $$f(x, y) = x^2 + y^2, \\quad g(x, y, z) = x y z, \\quad \\ldots$$
+      <p>The graph of a function of two variables is a <strong>surface</strong> in 3D. Its "derivative" in a direction is a <strong>partial derivative</strong>:</p>
+      <div class="theorem">
+        <div class="theorem-title">Partial Derivatives</div>
+        $$\\frac{\\partial f}{\\partial x} = \\lim_{h \\to 0} \\frac{f(x+h, y) - f(x, y)}{h}$$
+        <p style="margin:8px 0 0;font-size:14px;color:#c9d1e0">Treat $y$ as constant and differentiate in $x$.</p>
+      </div>
+      <p>The <strong>gradient</strong> $\\nabla f = (\\partial f/\\partial x, \\partial f/\\partial y)$ points in the direction of steepest ascent. Below is the paraboloid bowl $f(x, y) = x^2 + y^2$. Rotate and tilt to explore.</p>
+    `,
+    widget: { type: 'surface' }
+  }
+  ]
+}
+];
+
+// ============================================================
+// RUNTIME
+// ============================================================
+const contentEl = document.getElementById('content');
+const navEl = document.getElementById('nav');
+
+function buildNav() {
+  navEl.innerHTML = '';
+  COURSE.forEach(mod => {
+    const wrap = document.createElement('div');
+    wrap.className = 'nav-module';
+    const t = document.createElement('div');
+    t.className = 'nav-module-title';
+    t.textContent = mod.title;
+    wrap.appendChild(t);
+    mod.lessons.forEach(l => {
+      const a = document.createElement('a');
+      a.className = 'nav-lesson';
+      a.textContent = l.title;
+      a.dataset.id = l.id;
+      a.addEventListener('click', () => showLesson(l.id));
+      wrap.appendChild(a);
+    });
+    navEl.appendChild(wrap);
+  });
+}
+
+function findLesson(id) {
+  for (const m of COURSE) for (const l of m.lessons) if (l.id === id) return l;
+  return null;
+}
+
+function showLesson(id) {
+  const l = findLesson(id);
+  if (!l) return;
+  contentEl.innerHTML = `
+    <h1>${l.title}</h1>
+    ${l.subtitle ? `<div class="lesson-subtitle">${l.subtitle}</div>` : ''}
+    <div>${l.html}</div>
+    ${l.widget ? `<div class="widget"><div class="widget-title">Interactive</div><div id="widget-mount"></div></div>` : ''}
+  `;
+  navEl.querySelectorAll('.nav-lesson').forEach(el =>
+    el.classList.toggle('active', el.dataset.id === id));
+  if (window.renderMathInElement) {
+    renderMathInElement(contentEl, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$',  right: '$',  display: false },
+        { left: '\\(', right: '\\)', display: false },
+        { left: '\\[', right: '\\]', display: true }
+      ],
+      throwOnError: false
+    });
+  }
+  if (l.widget) {
+    const mount = document.getElementById('widget-mount');
+    requestAnimationFrame(() => mountWidget(l.widget.type, mount));
+  }
+  window.scrollTo(0, 0);
+}
+
+// ============================================================
+// CANVAS HELPERS
+// ============================================================
+function setupCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return null;
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: rect.width, h: rect.height };
+}
+
+function makeView(xmin, xmax, ymin, ymax) {
+  return {
+    xmin, xmax, ymin, ymax,
+    toScreen(x, y, w, h) {
+      return [
+        (x - xmin) / (xmax - xmin) * w,
+        h - (y - ymin) / (ymax - ymin) * h
+      ];
+    }
+  };
+}
+
+function drawAxes(ctx, w, h) {
+  ctx.fillStyle = '#0a0e17';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#1a2133';
+  ctx.lineWidth = 1;
+  const g = 8;
+  for (let i = 0; i <= g; i++) {
+    const x = i / g * w;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    const y = i / g * h;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+}
+
+function drawCurve(ctx, w, h, view, fn, color, lw = 2.5, dashed = false) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lw;
+  if (dashed) ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  const steps = Math.max(300, Math.round(w));
+  let started = false;
+  for (let i = 0; i <= steps; i++) {
+    const x = view.xmin + (i / steps) * (view.xmax - view.xmin);
+    const y = fn(x);
+    if (!isFinite(y)) { started = false; continue; }
+    const [sx, sy] = view.toScreen(x, y, w, h);
+    if (sy < -500 || sy > h + 500) { started = false; continue; }
+    if (!started) { ctx.moveTo(sx, sy); started = true; }
+    else ctx.lineTo(sx, sy);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawDot(ctx, w, h, view, x, y, color, r = 6) {
+  const [sx, sy] = view.toScreen(x, y, w, h);
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+}
+
+function label(ctx, text, x, y, color = '#8b93a7') {
+  ctx.fillStyle = color;
+  ctx.font = '12px monospace';
+  ctx.fillText(text, x, y);
+}
+
+// ============================================================
+// WIDGET MOUNTER
+// ============================================================
+function mountWidget(type, mount) {
+  if (!mount) return;
+  mount.innerHTML = '';
+  const map = {
+    'transform': mountTransform,
+    'limit-hole': mountLimitHole,
+    'secant-tangent': mountSecantTangent,
+    'derivative-pair': mountDerivativePair,
+    'optimization': mountOptimization,
+    'riemann': mountRiemann,
+    'ftc': mountFTC,
+    'surface': mountSurface
+  };
+  if (map[type]) map[type](mount);
+}
+
+// --- Transformations ---
+function mountTransform(mount) {
+  mount.innerHTML = `
+    <canvas id="cv-t"></canvas>
+    <div class="widget-controls">
+      <label>a <input type="range" id="t-a" min="-2" max="2" step="0.1" value="1"><span class="val" id="t-av">1.0</span></label>
+      <label>h <input type="range" id="t-h" min="-3" max="3" step="0.1" value="0"><span class="val" id="t-hv">0.0</span></label>
+      <label>k <input type="range" id="t-k" min="-3" max="3" step="0.1" value="0"><span class="val" id="t-kv">0.0</span></label>
+    </div>`;
+  const cv = mount.querySelector('#cv-t');
+  const aI = mount.querySelector('#t-a'), hI = mount.querySelector('#t-h'), kI = mount.querySelector('#t-k');
+  const aV = mount.querySelector('#t-av'), hV = mount.querySelector('#t-hv'), kV = mount.querySelector('#t-kv');
+  function draw() {
+    const s = setupCanvas(cv); if (!s) return;
+    const { ctx, w, h } = s;
+    const a = +aI.value, hh = +hI.value, k = +kI.value;
+    aV.textContent = a.toFixed(1); hV.textContent = hh.toFixed(1); kV.textContent = k.toFixed(1);
+    const view = makeView(-5, 5, -5, 5);
+    drawAxes(ctx, w, h);
+    // axes lines
+    ctx.strokeStyle = '#4a5568'; ctx.lineWidth = 1.5;
+    const [ax, ay] = view.toScreen(0, 0, w, h);
+    ctx.beginPath(); ctx.moveTo(ax, 0); ctx.lineTo(ax, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, ay); ctx.lineTo(w, ay); ctx.stroke();
+    // base
+    drawCurve(ctx, w, h, view, x => x * x, 'rgba(139,147,167,0.35)', 1.8);
+    // transformed
+    drawCurve(ctx, w, h, view, x => a * Math.pow(x - hh, 2) + k, '#4f8cff', 2.8);
+    drawDot(ctx, w, h, view, hh, k, '#58e5c7', 6);
+    label(ctx, 'f(x) = x²  (gray)', 12, 20);
+    label(ctx, `g(x) = ${a.toFixed(1)}(x − ${hh.toFixed(1)})² + ${k.toFixed(1)}`, 12, 38, '#4f8cff');
+  }
+  [aI, hI, kI].forEach(i => i.addEventListener('input', draw));
+  requestAnimationFrame(draw);
+  window.addEventListener('resize', draw);
+}
+
+// --- Limit with a hole ---
+function mountLimitHole(mount) {
+  mount.innerHTML = `
+    <canvas id="cv-l"></canvas>
+    <div class="widget-controls">
+      <label>x <input type="range" id="l-x" min="0.05" max="2.4" step="0.01" value="0.5"><span class="val" id="l-xv">0.50</span></label>
+      <span class="stat">f(x) = <span id="l-f" style="color:#58e5c7;font-family:monospace">1.50</span></span>
+    </div>`;
+  const cv = mount.querySelector('#cv-l');
+  const xI = mount.querySelector('#l-x'), xV = mount.querySelector('#l-xv'), fV = mount.querySelector('#l-f');
+  const f = x => Math.abs(x - 1) < 1e-6 ? NaN : (x * x - 1) / (x - 1);
+  function draw() {
+    const s = setupCanvas(cv); if (!s) return;
+    const { ctx, w, h } = s;
+    const x = +xI.value;
+    xV.textContent = x.toFixed(2);
+    const y = f(x);
+    fV.textContent = isFinite(y) ? y.toFixed(2) : 'undefined';
+    const view = makeView(-0.5, 3, -0.5, 4);
+    drawAxes(ctx, w, h);
+    ctx.strokeStyle = '#4a5568'; ctx.lineWidth = 1.5;
+    const [ax, ay] = view.toScreen(0, 0, w, h);
+    ctx.beginPath(); ctx.moveTo(ax, 0); ctx.lineTo(ax, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, ay); ctx.lineTo(w, ay); ctx.stroke();
+    // line x+1
+    ctx.strokeStyle = '#4f8cff'; ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    const [s1x, s1y] = view.toScreen(0, 1, w, h);
+    const [s2x, s2y] = view.toScreen(2, 3, w, h);
+    ctx.moveTo(s1x, s1y); ctx.lineTo(s2x, s2y); ctx.stroke();
+    // hole
+    const [hx, hy] = view.toScreen(1, 2, w, h);
+    ctx.fillStyle = '#0a0e17';
+    ctx.beginPath(); ctx.arc(hx, hy, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#4f8cff'; ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.arc(hx, hy, 7, 0, Math.PI * 2); ctx.stroke();
+    // current point
+    if (isFinite(y)) {
+      const [px, py] = view.toScreen(x, y, w, h);
+      ctx.strokeStyle = 'rgba(88,229,199,0.3)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, h); ctx.stroke();
+      ctx.fillStyle = '#58e5c7';
+      ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
+    }
+    label(ctx, 'limit as x → 1 is 2', w - 150, 20);
+    label(ctx, 'hole at (1, 2)', hx + 10, hy - 8);
+  }
+  xI.addEventListener('input', draw);
+  requestAnimationFrame(draw);
+  window.addEventListener('resize', draw);
+}
+
+// --- Secant → Tangent ---
+function mountSecantTangent(mount) {
+  mount.innerHTML = `
+    <canvas id="cv-s"></canvas>
+    <div class="widget-controls">
+      <label>h <input type="range" id="s-h" min="0.01" max="2" step="0.01" value="1.2"><span class="val" id="s-hv">1.20</span></label>
+      <span class="stat">secant slope = <span id="s-m" style="color:#58e5c7;font-family:monospace">2.20</span></span>
+    </div>`;
+  const cv = mount.querySelector('#cv-s');
+  const hI = mount.querySelector('#s-h'), hV = mount.querySelector('#s-hv'), mV = mount.querySelector('#s-m');
+  const f = x => x * x, x0 = 1;
+  function draw() {
+    const s = setupCanvas(cv); if (!s) return;
+    const { ctx, w, h } = s;
+    const hh = +hI.value;
+    hV.textContent = hh.toFixed(2);
+    const slope = (f(x0 + hh) - f(x0)) / hh;
+    mV.textContent = slope.toFixed(2);
+    const view = makeView(-0.5, 3.5, -0.5, 8);
+    drawAxes(ctx, w, h);
+    ctx.strokeStyle = '#4a5568'; ctx.lineWidth = 1.5;
+    const [ax, ay] = view.toScreen(0, 0, w, h);
+    ctx.beginPath(); ctx.moveTo(ax, 0); ctx.lineTo(ax, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, ay); ctx.lineTo(w, ay); ctx.stroke();
+    drawCurve(ctx, w, h, view, f, '#4f8cff', 2.8);
+    // tangent (slope 2 at x=1)
+    const [t1x, t1y] = view.toScreen(-0.5, f(x0) + 2 * (-0.5 - x0), w, h);
+    const [t2x, t2y] = view.toScreen(3.5, f(x0) + 2 * (3.5 - x0), w, h);
+    ctx.strokeStyle = 'rgba(88,229,199,0.8)'; ctx.lineWidth = 1.8; ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.moveTo(t1x, t1y); ctx.lineTo(t2x, t2y); ctx.stroke();
+    ctx.setLineDash([]);
+    // secant
+    const [p0x, p0y] = view.toScreen(x0, f(x0), w, h);
+    const [p1x, p1y] = view.toScreen(x0 + hh, f(x0 + hh), w, h);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(p0x, p0y); ctx.lineTo(p1x, p1y); ctx.stroke();
+    // points
+    ctx.fillStyle = '#4f8cff';
+    ctx.beginPath(); ctx.arc(p0x, p0y, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(p1x, p1y, 6, 0, Math.PI * 2); ctx.fill();
+    label(ctx, 'f(x) = x²  at x = 1', 12, 20);
+    label(ctx, 'tangent slope = 2', 12, 38, '#58e5c7');
+  }
+  hI.addEventListener('input', draw);
+  requestAnimationFrame(draw);
+  window.addEventListener('resize', draw);
+}
+
+// --- Derivative pair ---
+function mountDerivativePair(mount) {
+  mount.innerHTML = `
+    <canvas id="cv-p"></canvas>
+    <div class="widget-controls">
+      <label>x <input type="range" id="p-x" min="-2.4" max="2.4" step="0.01" value="1"><span class="val" id="p-xv">1.00</span></label>
+      <span class="stat">f'(x) = <span id="p-fp" style="color:#58e5c7;font-family:monospace">2.00</span></span>
+    </div>`;
+  const cv = mount.querySelector('#cv-p');
+  const xI = mount.querySelector('#p-x'), xV = mount.querySelector('#p-xv'), fpV = mount.querySelector('#p-fp');
+  function draw() {
+    const s = setupCanvas(cv); if (!s) return;
+    const { ctx, w, h } = s;
+    const x0 = +xI.value;
+    xV.textContent = x0.toFixed(2);
+    fpV.textContent = (2 * x0).toFixed(2);
+    const half = h / 2;
+    const view = makeView(-2.5, 2.5, -5, 5);
+
+    // TOP: f(x) = x^2
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, w, half); ctx.clip();
+    drawAxes(ctx, w, half);
+    ctx.strokeStyle = '#4a5568'; ctx.lineWidth = 1.5;
+    const [ax1, ay1] = view.toScreen(0, 0, w, half);
+    ctx.beginPath(); ctx.moveTo(ax1, 0); ctx.lineTo(ax1, half); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, ay1); ctx.lineTo(w, ay1); ctx.stroke();
+    drawCurve(ctx, w, half, view, x => x * x, '#4f8cff', 2.8);
+    const slope = 2 * x0, y0 = x0 * x0;
+    const [tx1, ty1] = view.toScreen(-2.5, y0 + slope * (-2.5 - x0), w, half);
+    const [tx2, ty2] = view.toScreen(2.5, y0 + slope * (2.5 - x0), w, half);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(tx1, ty1); ctx.lineTo(tx2, ty2); ctx.stroke();
+    const [px, py] = view.toScreen(x0, y0, w, half);
+    ctx.fillStyle = '#4f8cff';
+    ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+    label(ctx, 'f(x) = x²', 12, 20);
+    ctx.restore();
+
+    // BOTTOM: f'(x) = 2x
+    ctx.save();
+    ctx.translate(0, half);
+    ctx.beginPath(); ctx.rect(0, 0, w, half); ctx.clip();
+    drawAxes(ctx, w, half);
+    ctx.strokeStyle = '#4a5568'; ctx.lineWidth = 1.5;
+    const [ax2, ay2] = view.toScreen(0, 0, w, half);
+    ctx.beginPath(); ctx.moveTo(ax2, 0); ctx.lineTo(ax2, half); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, ay2); ctx.lineTo(w, ay2); ctx.stroke();
+    drawCurve(ctx, w, half, view, x => 2 * x, '#58e5c7', 2.8);
+    const [px2, py2] = view.toScreen(x0, 2 * x0, w, half);
+    ctx.fillStyle = '#58e5c7';
+    ctx.beginPath(); ctx.arc(px2, py2, 6, 0, Math.PI * 2); ctx.fill();
+    label(ctx, "f'(x) = 2x", 12, 20, '#58e5c7');
+    ctx.restore();
+  }
+  xI.addEventListener('input', draw);
+  requestAnimationFrame(draw);
+  window.addEventListener('resize', draw);
+}
+
+// --- Optimization ---
+function mountOptimization(mount) {
+  mount.innerHTML = `
+    <canvas id="cv-o"></canvas>
+    <div class="widget-controls">
+      <label>width <input type="range" id="o-w" min="0.3" max="9.7" step="0.05" value="2"><span class="val" id="o-wv">2.00</span></label>
+      <span class="stat">area = <span id="o-a" style="color:#58e5c7;font-family:monospace">16.00</span></span>
+    </div>`;
+  const cv = mount.querySelector('#cv-o');
+  const wI = mount.querySelector('#o-w'), wV = mount.querySelector('#o-wv'), aV = mount.querySelector('#o-a');
+  function draw() {
+    const s = setupCanvas(cv); if (!s) return;
+    const { ctx, w, h } = s;
+    const width = +wI.value, height = 10 - width, area = width * height;
+    wV.textContent = width.toFixed(2); aV.textContent = area.toFixed(2);
+    drawAxes(ctx, w, h);
+
+    // Left: rectangle
+    const leftW = w * 0.5;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, leftW, h); ctx.clip();
+    const scale = Math.min(leftW, h) * 0.75 / 10;
+    const rw = width * scale, rh = height * scale;
+    const rx = (leftW - rw) / 2, ry = (h - rh) / 2;
+    ctx.fillStyle = 'rgba(79,140,255,0.2)';
+    ctx.fillRect(rx, ry, rw, rh);
+    ctx.strokeStyle = '#4f8cff'; ctx.lineWidth = 2.2;
+    ctx.strokeRect(rx, ry, rw, rh);
+    ctx.fillStyle = '#e5e7eb'; ctx.font = '13px monospace';
+    ctx.fillText('w = ' + width.toFixed(1), rx + rw / 2 - 28, ry + rh / 2 - 6);
+    ctx.fillText('h = ' + height.toFixed(1), rx + rw / 2 - 28, ry + rh / 2 + 14);
+    label(ctx, 'perimeter = 20', 12, 20);
+    ctx.restore();
+
+    // Right: A(w) = w(10-w)
+    ctx.save();
+    ctx.translate(leftW, 0);
+    const rightW = w - leftW;
+    ctx.beginPath(); ctx.rect(0, 0, rightW, h); ctx.clip();
+    const view = makeView(0, 10, 0, 26);
+    drawAxes(ctx, rightW, h);
+    ctx.strokeStyle = '#4a5568'; ctx.lineWidth = 1.5;
+    const [ax, ay] = view.toScreen(0, 0, rightW, h);
+    ctx.beginPath(); ctx.moveTo(ax, 0); ctx.lineTo(ax, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, ay); ctx.lineTo(rightW, ay); ctx.stroke();
+    drawCurve(ctx, rightW, h, view, x => x * (10 - x), '#58e5c7', 2.8);
+    const [px, py] = view.toScreen(width, area, rightW, h);
+    ctx.strokeStyle = 'rgba(251,191,36,0.5)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, h); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+    // peak
+    const [pkx, pky] = view.toScreen(5, 25, rightW, h);
+    ctx.fillStyle = '#f87171';
+    ctx.beginPath(); ctx.arc(pkx, pky, 5, 0, Math.PI * 2); ctx.fill();
+    label(ctx, 'A(w) = w(10 − w)', 12, 20, '#58e5c7');
+    label(ctx, 'peak at w = 5', pkx - 30, pky - 10, '#f87171');
+    ctx.restore();
+  }
+  wI.addEventListener('input', draw);
+  requestAnimationFrame(draw);
+  window.addEventListener('resize', draw);
+}
+
+// --- Riemann sum ---
+function mountRiemann(mount) {
+  mount.innerHTML = `
+    <canvas id="cv-r"></canvas>
+    <div class="widget-controls">
+      <label>n <input type="range" id="r-n" min="1" max="120" step="1" value="8"><span class="val" id="r-nv">8</span></label>
+      <span class="stat">sum = <span id="r-s" style="color:#58e5c7;font-family:monospace">2.6667</span></span>
+    </div>`;
+  const cv = mount.querySelector('#cv-r');
+  const nI = mount.querySelector('#r-n'), nV = mount.querySelector('#r-nv'), sV = mount.querySelector('#r-s');
+  const a = 0, b = 2, f = x => x * x;
+  function draw() {
+    const s = setupCanvas(cv); if (!s) return;
+    const { ctx, w, h } = s;
+    const n = +nI.value;
+    nV.textContent = n;
+    const dx = (b - a) / n;
+    let sum = 0;
+    const view = makeView(-0.2, 2.5, -0.3, 4.5);
+    drawAxes(ctx, w, h);
+    ctx.strokeStyle = '#4a5568'; ctx.lineWidth = 1.5;
+    const [ax, ay] = view.toScreen(0, 0, w, h);
+    ctx.beginPath(); ctx.moveTo(ax, 0); ctx.lineTo(ax, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, ay); ctx.lineTo(w, ay); ctx.stroke();
+    for (let i = 0; i < n; i++) {
+      const xl = a + i * dx, xr = xl + dx, xm = (xl + xr) / 2;
+      const height = f(xm);
+      sum += height * dx;
+      const [sx1, sy1] = view.toScreen(xl, height, w, h);
+      const [sx2, sy2] = view.toScreen(xr, 0, w, h);
+      ctx.fillStyle = 'rgba(79,140,255,0.25)';
+      ctx.fillRect(sx1, sy1, sx2 - sx1, sy2 - sy1);
+      ctx.strokeStyle = 'rgba(79,140,255,0.7)'; ctx.lineWidth = 1;
+      ctx.strokeRect(sx1, sy1, sx2 - sx1, sy2 - sy1);
+    }
+    drawCurve(ctx, w, h, view, f, '#58e5c7', 2.8);
+    sV.textContent = sum.toFixed(4);
+    label(ctx, 'exact = 8/3 ≈ 2.6667', 12, 20);
+  }
+  nI.addEventListener('input', draw);
+  requestAnimationFrame(draw);
+  window.addEventListener('resize', draw);
+}
+
+// --- FTC ---
+function mountFTC(mount) {
+  mount.innerHTML = `
+    <canvas id="cv-f"></canvas>
+    <div class="widget-controls">
+      <label>x <input type="range" id="f-x" min="0" max="2.4" step="0.01" value="1"><span class="val" id="f-xv">1.00</span></label>
+      <span class="stat">F(x) = x³/3 = <span id="f-F" style="color:#58e5c7;font-family:monospace">0.333</span></span>
+    </div>`;
+  const cv = mount.querySelector('#cv-f');
+  const xI = mount.querySelector('#f-x'), xV = mount.querySelector('#f-xv'), fV = mount.querySelector('#f-F');
+  const f = x => x * x;
+  function draw() {
+    const s = setupCanvas(cv); if (!s) return;
+    const { ctx, w, h } = s;
+    const x0 = +xI.value;
+    xV.textContent = x0.toFixed(2);
+    fV.textContent = (Math.pow(x0, 3) / 3).toFixed(3);
+    const half = h / 2;
+    const view = makeView(-0.2, 2.5, -0.3, 6.5);
+
+    // TOP: f(x) = x^2 with shaded area
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, w, half); ctx.clip();
+    drawAxes(ctx, w, half);
+    ctx.strokeStyle = '#4a5568'; ctx.lineWidth = 1.5;
+    const [ax1, ay1] = view.toScreen(0, 0, w, half);
+    ctx.beginPath(); ctx.moveTo(ax1, 0); ctx.lineTo(ax1, half); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, ay1); ctx.lineTo(w, ay1); ctx.stroke();
+    // shade
+    ctx.fillStyle = 'rgba(79,140,255,0.25)';
+    ctx.beginPath();
+    const [sx0, sy0] = view.toScreen(0, 0, w, half);
+    const [sx1, sy1] = view.toScreen(x0, 0, w, half);
+    ctx.moveTo(sx0, sy0); ctx.lineTo(sx1, sy1);
+    const steps = 100;
+    for (let i = 0; i <= steps; i++) {
+      const x = x0 - (i / steps) * x0;
+      const [px, py] = view.toScreen(x, f(x), w, half);
+      ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+    drawCurve(ctx, w, half, view, f, '#58e5c7', 2.8);
+    const [px, py] = view.toScreen(x0, f(x0), w, half);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, half); ctx.stroke();
+    ctx.setLineDash([]);
+    label(ctx, 'f(x) = x²  (area shaded)', 12, 20, '#58e5c7');
+    ctx.restore();
+
+    // BOTTOM: F(x) = x^3/3
+    ctx.save();
+    ctx.translate(0, half);
+    ctx.beginPath(); ctx.rect(0, 0, w, half); ctx.clip();
+    drawAxes(ctx, w, half);
+    const [ax2, ay2] = view.toScreen(0, 0, w, half);
+    ctx.strokeStyle = '#4a5568'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(ax2, 0); ctx.lineTo(ax2, half); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, ay2); ctx.lineTo(w, ay2); ctx.stroke();
+    drawCurve(ctx, w, half, view, x => Math.pow(x, 3) / 3, '#4f8cff', 2.8);
+    const [px2, py2] = view.toScreen(x0, Math.pow(x0, 3) / 3, w, half);
+    ctx.fillStyle = '#4f8cff';
+    ctx.beginPath(); ctx.arc(px2, py2, 6, 0, Math.PI * 2); ctx.fill();
+    label(ctx, 'F(x) = x³/3', 12, 20, '#4f8cff');
+    ctx.restore();
+  }
+  xI.addEventListener('input', draw);
+  requestAnimationFrame(draw);
+  window.addEventListener('resize', draw);
+}
+
+// --- Multivariable surface ---
+function mountSurface(mount) {
+  mount.innerHTML = `
+    <canvas id="cv-sv"></canvas>
+    <div class="widget-controls">
+      <label>rotate <input type="range" id="sv-r" min="0" max="360" step="1" value="45"><span class="val" id="sv-rv">45°</span></label>
+      <label>tilt <input type="range" id="sv-t" min="15" max="80" step="1" value="40"><span class="val" id="sv-tv">40°</span></label>
+    </div>`;
+  const cv = mount.querySelector('#cv-sv');
+  const rI = mount.querySelector('#sv-r'), tI = mount.querySelector('#sv-t');
+  const rV = mount.querySelector('#sv-rv'), tV = mount.querySelector('#sv-tv');
+  const f = (x, y) => x * x + y * y;
+  function draw() {
+    const s = setupCanvas(cv); if (!s) return;
+    const { ctx, w, h } = s;
+    const rot = (+rI.value) * Math.PI / 180;
+    const tilt = (+tI.value) * Math.PI / 180;
+    rV.textContent = rI.value + '°';
+    tV.textContent = tI.value + '°';
+    ctx.fillStyle = '#0a0e17'; ctx.fillRect(0, 0, w, h);
+
+    const range = 2, N = 22;
+    const xs = []; for (let i = 0; i <= N; i++) xs.push(-range + 2 * range * i / N);
+    const S = Math.min(w, h) * 0.24;
+    const cosR = Math.cos(rot), sinR = Math.sin(rot);
+    const cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+
+    function project(x, y, z) {
+      const xr = x * cosR - y * sinR;
+      const yr = x * sinR + y * cosR;
+      const zn = z / 8; // 0..1
+      const sx = w / 2 + xr * S;
+      const sy = h / 2 + (yr * S) * cosT - zn * S * 1.4 * sinT - (yr * S) * sinT * 0.3;
+      return [sx, sy, yr];
+    }
+
+    // Build quads
+    const quads = [];
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        const x0 = xs[i], x1 = xs[i + 1];
+        const y0 = xs[j], y1 = xs[j + 1];
+        const z00 = f(x0, y0), z01 = f(x0, y1), z10 = f(x1, y0), z11 = f(x1, y1);
+        const p0 = project(x0, y0, z00);
+        const p1 = project(x0, y1, z01);
+        const p2 = project(x1, y1, z11);
+        const p3 = project(x1, y0, z10);
+        const zAvg = (z00 + z01 + z10 + z11) / 4;
+        const depth = (p0[2] + p1[2] + p2[2] + p3[2]) / 4;
+        quads.push({ p: [p0, p1, p2, p3], zAvg, depth });
+      }
+    }
+    quads.sort((a, b) => a.depth - b.depth);
+
+    for (const q of quads) {
+      const t = Math.min(1, q.zAvg / 8);
+      const r = Math.round(40 + t * 100);
+      const g = Math.round(110 + t * 90);
+      const b = Math.round(190 + t * 55);
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.strokeStyle = 'rgba(10,14,23,0.5)';
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(q.p[0][0], q.p[0][1]);
+      ctx.lineTo(q.p[1][0], q.p[1][1]);
+      ctx.lineTo(q.p[2][0], q.p[2][1]);
+      ctx.lineTo(q.p[3][0], q.p[3][1]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    label(ctx, 'f(x, y) = x² + y²', 12, 20);
+    label(ctx, 'gradient points in steepest ascent', 12, 38);
+  }
+  [rI, tI].forEach(i => i.addEventListener('input', draw));
+  requestAnimationFrame(draw);
+  window.addEventListener('resize', draw);
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  buildNav();
+  showLesson(COURSE[0].lessons[0].id);
+});
+</script>
+</body>
+</html>
